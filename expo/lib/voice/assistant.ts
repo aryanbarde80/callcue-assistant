@@ -76,8 +76,10 @@ export interface Deps {
   complete(id: string): Promise<unknown>;
   snooze(id: string, minutes: number): Promise<unknown>;
   findContacts(name: string): Promise<ContactMatch[]>;
-  /** Whether the phone will actually show the alert. */
-  canNotify(): boolean;
+  /** Whether the phone now holds an alert for this reminder. */
+  confirmAlert(id: string): Promise<boolean>;
+  /** Another way to read a sentence, such as a cloud model. Returning null falls back to the phone's own reading. */
+  interpret?(text: string): Promise<Command | null>;
 }
 
 const SAVE_FAILED = "I couldn't save that on this phone, so nothing was changed. Please try again.";
@@ -214,7 +216,8 @@ async function advance(draft: Draft, ctx: Ctx, deps: Deps): Promise<Reply> {
     return { text: SAVE_FAILED, ctx: { ...ctx, pending: undefined } };
   }
   const when = recurrence ? `${recurrenceWords(recurrence, at)}, starting ${spokenWhen(at, now).split(" at ")[0]}` : spokenWhen(at, now);
-  const alert = deps.canNotify() ? "" : " It's saved, but notifications are off, so you won't get the alert until you turn them on.";
+  const alerting = await deps.confirmAlert(saved.id).catch(() => false);
+  const alert = alerting ? "" : " It's saved, but notifications are off, so you won't get the alert until you turn them on.";
   return { text: `Sure! I'll remind you to ${describe(saved)} ${when}.${alert}`, ctx: { lastId: saved.id } };
 }
 
@@ -241,7 +244,7 @@ async function fillDraft(text: string, cmd: Command, pending: Extract<Pending, {
     }
     return advance(draft, ctx, deps);
   }
-  const when = parseWhen(normalize(text), true);
+  const when = spokenWhenSpec(text, cmd);
   if (!hasWhen(when)) return { text: "Sorry, I didn't get a time from that. When should I remind you?", ctx, asking: true };
   draft.when = mergeWhen(draft.when, when);
   if (cmd.recurrence) draft.recurrence = cmd.recurrence;
@@ -309,8 +312,13 @@ function answerQuery(cmd: Command, ctx: Ctx, deps: Deps): Reply {
   return { text: next.length ? `Coming up: ${listWords(next, now, true)}.` : "You have no upcoming calls.", ctx };
 }
 
+/** The time words of an answer: a cloud reading when there is one, otherwise the phone's own loose reading. */
+function spokenWhenSpec(text: string, cmd: Command): WhenSpec {
+  return cmd.cloud && hasWhen(cmd.when) ? cmd.when : parseWhen(normalize(text), true);
+}
+
 async function handle(text: string, ctx: Ctx, deps: Deps): Promise<Reply> {
-  const cmd = parseCommand(text);
+  const cmd = (await deps.interpret?.(text).catch(() => null)) ?? parseCommand(text);
   const now = deps.now();
   const pending = ctx.pending;
 
@@ -323,7 +331,7 @@ async function handle(text: string, ctx: Ctx, deps: Deps): Promise<Reply> {
     if (!newTopic) {
       if (pending.kind === "draft") return fillDraft(text, cmd, pending, ctx, deps);
       const r = deps.list().find((x) => x.id === pending.id);
-      const when = parseWhen(normalize(text), true);
+      const when = spokenWhenSpec(text, cmd);
       if (r && hasWhen(when)) return applyUpdate(r, mergeWhen(pending.when, when), cmd, { lastId: r.id }, deps);
       return { text: "Sorry, I didn't get a time from that. When should I move it to?", ctx, asking: true };
     }

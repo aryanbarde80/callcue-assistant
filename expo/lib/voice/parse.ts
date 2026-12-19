@@ -57,6 +57,8 @@ export interface Command {
   query?: QueryKind;
   /** The sentence as it was said. */
   text: string;
+  /** Read by the cloud model rather than on the phone. */
+  cloud?: boolean;
 }
 
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];

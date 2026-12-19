@@ -14,6 +14,7 @@ import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-pre
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
 import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
+import { CallBridge } from "../components/callmate/CallBridge";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
@@ -84,14 +85,25 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
+                <CallBridge />
                 <StatusBar style="auto" />
                 <ExpandHost>
                   <Stack
                     screenOptions={{
                       headerShown: false,
+                      headerBackTitle: "Back",
+                      headerShadowVisible: false,
+                      headerStyle: Platform.OS === "web" ? { backgroundColor: navigationThemes[scheme].colors.background } : undefined,
                       ...platformStackOptions,
                     }}
-                  />
+                  >
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="assistant" options={{ headerShown: true, title: "CallMate" }} />
+                    <Stack.Screen name="edit" options={{ headerShown: true, title: "Reminder", presentation: "modal" }} />
+                    <Stack.Screen name="reminder/[id]" options={{ headerShown: true, title: "" }} />
+                    <Stack.Screen name="contacts" options={{ headerShown: true, title: "Contacts" }} />
+                    <Stack.Screen name="cloud-ai" options={{ headerShown: true, title: "Cloud AI" }} />
+                  </Stack>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

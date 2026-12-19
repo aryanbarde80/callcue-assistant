@@ -32,7 +32,7 @@ const deps: Deps = {
   complete: async (id) => { list = list.map((r) => (r.id === id ? { ...r, status: "completed" } : r)); },
   snooze: async (id, minutes) => { list = list.map((r) => (r.id === id ? { ...r, status: "snoozed", snoozedUntil: NOW.getTime() + minutes * 60_000 } : r)); },
   findContacts: async (name) => contacts.filter((c) => c.name.toLowerCase().startsWith(name.toLowerCase())),
-  canNotify: () => canNotify,
+  confirmAlert: async () => canNotify,
 };
 
 beforeEach(() => { list = []; contacts = []; canNotify = true; failSave = false; });
