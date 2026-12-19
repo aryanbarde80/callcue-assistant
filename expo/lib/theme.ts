@@ -13,36 +13,36 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
+    background: "#f6f8f7",
+    foreground: "#0d1512",
     card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    cardForeground: "#0d1512",
+    primary: "#0b6b43",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
+    secondary: "#e6eae8",
+    secondaryForeground: "#0d1512",
+    muted: "#e9ecea",
+    mutedForeground: "#56605b",
+    destructive: "#c81e1e",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#e1e5e3",
+    input: "#e9ecea",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#0a0f0d",
+    foreground: "#f2f6f4",
+    card: "#151b18",
+    cardForeground: "#f2f6f4",
+    primary: "#3fd08d",
+    primaryForeground: "#06130d",
+    secondary: "#222a26",
+    secondaryForeground: "#f2f6f4",
+    muted: "#222a26",
+    mutedForeground: "#9ba7a1",
+    destructive: "#ff6b60",
+    destructiveForeground: "#1a0503",
+    border: "#29312d",
+    input: "#222a26",
   },
 } as const;
 
@@ -88,3 +88,10 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   light: navigationTheme("light", DefaultTheme),
   dark: navigationTheme("dark", DarkTheme),
 };
+
+// CallMate's idea: the phone's own call lamp. One green disc that rings outward when it listens; everything else stays quiet.
+// The lamp's light, from its lit top to its deep base, and the amber of a flagged call.
+export const lamp = {
+  light: { top: "#1fa56b", base: "#0b6b43", glyph: "#ffffff", flag: "#a15c07" },
+  dark: { top: "#6be8ae", base: "#27b377", glyph: "#06130d", flag: "#f2b24c" },
+} as const;

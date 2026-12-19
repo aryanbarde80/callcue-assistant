@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "Untitled",
+    "name": "CallMate",
     "slug": "pbd92736674f2435b8d5e87f15be3b973",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "pbd92736674f2435b8d5e87f15be3b973",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -24,7 +28,20 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "CallMate listens when you tap the microphone so you can say who to call and when.",
+          "speechRecognitionPermission": "CallMate turns what you say into a call reminder."
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "CallMate looks up the person you name so a reminder can open the dialer with their number."
+        }
+      ]
     ],
     "android": {
       "package": "app.pbd92736674f2435b8d5e87f15be3b973"
