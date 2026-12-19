@@ -208,7 +208,7 @@ async function advance(draft: Draft, ctx: Ctx, deps: Deps): Promise<Reply> {
       phone: draft.phone,
       title: `${draft.verb} ${draft.name}`,
       at: at.getTime(),
-      notes: draft.purpose,
+      notes: draft.purpose ?? "",
       priority: draft.priority,
       recurrence,
     });

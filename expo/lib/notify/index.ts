@@ -24,7 +24,7 @@ export async function confirmAlert(reminderId: string): Promise<boolean> {
   for (let i = 0; i < 8; i++) {
     const pending = await callNotifications.upcoming().catch(() => []);
     if (pending.some((p) => p.id === reminderId)) return true;
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await new Promise<void>((resolve) => setTimeout(() => resolve(), 250));
   }
   return false;
 }
