@@ -1,0 +1,35 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "CallMate: Call Reminder",
+        "subtitle": "Voice Reminders for Calls",
+        "description": "Never forget an important call again.\n\nCallMate lets you set a reminder with your voice. Just speak naturally, say who you need to call and when, and the app takes care of the rest.\n\nPick someone straight from your contacts, see today's reminders at a glance, and get a notification when it's time. When the moment arrives, tap Call now to ring them right from the reminder.\n\nWhat you can do:\n\n- Speak your reminder in plain language\n- Choose a person from your contacts\n- See what's coming up today on the home screen\n- Review past reminders in your history\n- Edit or delete any reminder\n- Adjust voice, notifications, and appearance in settings\n\nIf there are no calls left for today, you'll see a clear, friendly note. Tap the microphone to add the next one.\n\nSimple, quick, and made for people who have a lot to remember.",
+        "keywords": [
+          "remind",
+          "phone",
+          "speak",
+          "contacts",
+          "alert",
+          "schedule",
+          "task",
+          "assistant",
+          "dictate",
+          "memo",
+          "todo"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "CallMate: Call Reminder",
+        "shortDescription": "Set phone call reminders by voice and call your contacts right from the alert.",
+        "fullDescription": "Never forget an important call. CallMate is a voice-powered call reminder app that turns a few spoken words into a reminder you can count on.\n\nJust speak naturally. Say who you want to phone and when, and the app understands what you mean. There is no need to type out details or fill in long forms.\n\nChoose someone from your contacts to set a reminder for them. When the time comes, you get a notification, and a single tap on Call now starts the call straight from the reminder screen.\n\nThe home screen shows today's reminders at a glance, so you always know which calls are still ahead. If nothing is left for the day, a friendly message invites you to tap the microphone and add another.\n\nKeep everything organized:\n- Add reminders by voice\n- Pick people from your contacts list\n- Get notifications at the right moment\n- Browse your reminder list and your history\n- Edit or delete a reminder whenever plans change\n\nMake it yours in settings. You can adjust voice options, notification behavior, contact access, and the look of the interface.\n\nWhether it is a family check-in, a business follow-up, or a quick note to catch up with a friend, this assistant helps you stay on top of the people who matter. Download it and make every important call count."
+      }
+    }
+  }
+}
