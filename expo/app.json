@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Untitled",
+    "slug": "pbd92736674f2435b8d5e87f15be3b973",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "pbd92736674f2435b8d5e87f15be3b973",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.pbd92736674f2435b8d5e87f15be3b973"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.pbd92736674f2435b8d5e87f15be3b973"
+    }
+  }
+}
