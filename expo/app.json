@@ -41,6 +41,15 @@
         {
           "contactsPermission": "CallMate looks up the person you name so a reminder can open the dialer with their number."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "sounds": [
+            "./assets/sounds/callmate_ring.wav",
+            "./assets/sounds/callmate_voice.wav"
+          ]
+        }
       ]
     ],
     "android": {

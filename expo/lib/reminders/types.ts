@@ -11,7 +11,8 @@ export type Recurrence =
 export type StoredStatus = "upcoming" | "snoozed" | "completed";
 export type Status = StoredStatus | "due" | "missed";
 
-export type AlertSound = "default" | "silent";
+/** Voice: a spoken alert. Ringtone: a ringing tone. Silent: the alert shows without a sound. */
+export type AlertSound = "voice" | "ringtone" | "silent";
 
 export interface Reminder {
   id: string;

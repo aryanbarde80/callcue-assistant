@@ -16,7 +16,7 @@ import type { Deps } from "./assistant";
 export const assistantDeps: Deps = {
   now: () => new Date(),
   list: getReminders,
-  add: (input) => addReminder({ ...input, repeatUntilAck: getPrefs().repeatByDefault }),
+  add: (input) => addReminder({ ...input, repeatUntilAck: getPrefs().repeatByDefault, sound: getPrefs().alertSound }),
   reschedule: rescheduleReminder,
   update: updateReminder,
   remove: removeReminder,

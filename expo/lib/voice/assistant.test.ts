@@ -21,7 +21,7 @@ const deps: Deps = {
     const r: Reminder = {
       id: `r${list.length + 1}`, name: input.name, phone: input.phone, title: input.title ?? `Call ${input.name}`, at: input.at,
       priority: input.priority ?? "medium", notes: input.notes ?? "", recurrence: input.recurrence ?? { kind: "none" },
-      status: "upcoming", sound: "default", repeatUntilAck: false, createdAt: NOW.getTime(),
+      status: "upcoming", sound: "ringtone", repeatUntilAck: false, createdAt: NOW.getTime(),
     };
     list = [...list, r];
     return r;

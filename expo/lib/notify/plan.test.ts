@@ -6,7 +6,7 @@ import { planCalls } from "./plan";
 const NOW = new Date(2026, 11, 19, 16, 4).getTime();
 const base: Reminder = {
   id: "a", name: "Rahul", title: "Call Rahul", at: new Date(2026, 11, 20, 10).getTime(), priority: "medium", notes: "Design review",
-  recurrence: { kind: "none" }, status: "upcoming", sound: "default", repeatUntilAck: false, createdAt: NOW,
+  recurrence: { kind: "none" }, status: "upcoming", sound: "ringtone", repeatUntilAck: false, createdAt: NOW,
 };
 
 test("a reminder becomes one alert titled 'Time to call Rahul!'", () => {
@@ -35,4 +35,9 @@ test("a snoozed reminder alerts at the snoozed time, and a silent one uses the q
 test("a weekly reminder also holds its next three dates", () => {
   const plan = planCalls([{ ...base, recurrence: { kind: "weekly", weekday: 0 } }], NOW);
   expect(plan.map((p) => new Date(p.at).getDate())).toEqual([20, 27, 3, 10]);
+});
+
+test("a voice reminder uses the spoken alert and a ringtone reminder the ringing one", () => {
+  expect(planCalls([{ ...base, sound: "voice" }], NOW)[0].kind).toBe("callVoice");
+  expect(planCalls([{ ...base, sound: "ringtone" }], NOW)[0].kind).toBe("callRing");
 });

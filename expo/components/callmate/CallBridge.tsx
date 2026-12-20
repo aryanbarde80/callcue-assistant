@@ -1,13 +1,15 @@
 import { router } from "expo-router";
-import { useEffect, useMemo } from "react";
-import { Linking } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { AppState, Linking, Platform } from "react-native";
 
 import { NotificationPrimer } from "@/components/os/NotificationPrimer";
+import { useToast } from "@/components/ui/Toast";
 import { callNotifications } from "@/lib/notify";
 import { planCalls } from "@/lib/notify/plan";
 import type { NotificationEvent } from "@/lib/os/notifications";
 import { loadPrefs } from "@/lib/prefs";
 import { cleanPhone } from "@/lib/reminders/logic";
+import { speak } from "@/lib/voice/tts";
 import { completeReminder, getReminder, loadReminders, snoozeReminder, useReminders } from "@/lib/reminders/store";
 
 /** Keeps the phone's pending alerts equal to the saved reminders, and carries out the buttons on an alert. */
@@ -19,6 +21,39 @@ export function CallBridge() {
 
   const planned = useMemo(() => planCalls(reminders, Date.now()), [reminders]);
   callNotifications.useSchedule(loaded ? planned : []);
+
+  // With CallMate open, a voice reminder is said aloud with the person's name. Quick view has no phone alerts, so
+  // there every due reminder also shows on screen.
+  const toast = useToast();
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (s) => s === "active" && setTick((t) => t + 1));
+    return () => sub.remove();
+  }, []);
+  useEffect(() => {
+    if (!loaded) return;
+    const now = Date.now();
+    const ahead = planned.filter((p) => p.at.getTime() > now);
+    if (!ahead.length) return;
+    const next = Math.min(...ahead.map((p) => p.at.getTime()));
+    // Timers cannot wait longer than about 24 days; the effect runs again long before then.
+    if (next - now > 2_000_000_000) return;
+    const timer = setTimeout(() => {
+      setTick((t) => t + 1);
+      // A timer that slept through the background fires late; the phone's own alert already covered it.
+      if (AppState.currentState !== "active" || Date.now() - next > 5000) return;
+      const due = ahead.filter((p) => p.at.getTime() - next < 1000);
+      for (const p of due) {
+        if (Platform.OS === "web") {
+          const id = p.data.reminderId;
+          toast.show({ message: p.title, action: { label: "Open", onPress: () => router.push({ pathname: "/reminder/[id]", params: { id } }) } });
+        }
+      }
+      const voiced = due.filter((p) => p.kind === "callVoice");
+      if (voiced.length) speak(voiced.map((p) => `${p.title.replace("!", ".")} ${p.body ?? ""}`).join(" "));
+    }, next - now);
+    return () => clearTimeout(timer);
+  }, [planned, loaded, tick, toast]);
 
   const onAction = async (e: NotificationEvent) => {
     await loadReminders();
@@ -37,7 +72,8 @@ export function CallBridge() {
       router.push({ pathname: "/reminder/[id]", params: { id } });
     }
   };
-  callNotifications.useAction("call", onAction);
+  callNotifications.useAction("callRing", onAction);
+  callNotifications.useAction("callVoice", onAction);
   callNotifications.useAction("callQuiet", onAction);
 
   return (

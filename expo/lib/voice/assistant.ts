@@ -166,6 +166,7 @@ async function advance(draft: Draft, ctx: Ctx, deps: Deps): Promise<Reply> {
   if (!draft.name) {
     return { text: "Who should I remind you to call?", ctx: { ...ctx, pending: { kind: "draft", draft, need: "name" } }, asking: true };
   }
+  const who = draft.name;
   const resolved = resolveWhen(draft.when, now);
   if (!resolved.ok) {
     const q = question(resolved.ask, draft, now);
@@ -204,9 +205,9 @@ async function advance(draft: Draft, ctx: Ctx, deps: Deps): Promise<Reply> {
   let saved: Reminder;
   try {
     saved = await deps.add({
-      name: draft.name,
+      name: who,
       phone: draft.phone,
-      title: `${draft.verb} ${draft.name}`,
+      title: `${draft.verb} ${who}`,
       at: at.getTime(),
       notes: draft.purpose ?? "",
       priority: draft.priority,

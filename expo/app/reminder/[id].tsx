@@ -131,7 +131,7 @@ function Details({ r, now }: { r: Reminder; now: number }) {
         {r.phone ? <Fact label="Phone" value={r.phone} /> : undefined}
         <Fact label="Priority" value={PRIORITY[r.priority]} />
         <Fact label="Repeats" value={recurrenceLabel(r.recurrence)} />
-        <Fact label="Sound" value={r.sound === "silent" ? "Silent" : "Default sound"} />
+        <Fact label="Alert" value={r.sound === "silent" ? "Silent" : r.sound === "voice" ? "Voice reminder" : "Ringtone"} />
         <Fact label="Keep reminding" value={r.repeatUntilAck ? "Until I answer" : "Off"} />
       </View>
 

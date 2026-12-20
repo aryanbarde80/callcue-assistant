@@ -102,7 +102,6 @@ export default function RootLayout() {
                     <Stack.Screen name="edit" options={{ headerShown: true, title: "Reminder", presentation: "modal" }} />
                     <Stack.Screen name="reminder/[id]" options={{ headerShown: true, title: "" }} />
                     <Stack.Screen name="contacts" options={{ headerShown: true, title: "Contacts" }} />
-                    <Stack.Screen name="cloud-ai" options={{ headerShown: true, title: "Cloud AI" }} />
                   </Stack>
                 </ExpandHost>
                 <ToastHost />

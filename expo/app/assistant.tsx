@@ -11,7 +11,6 @@ import { usePrefs } from "@/lib/prefs";
 import { loadReminders } from "@/lib/reminders/store";
 import { useThemeColors } from "@/lib/theme";
 import { type Ctx, respond } from "@/lib/voice/assistant";
-import { cloudInterpret, useCloudReady } from "@/lib/voice/cloud";
 import { assistantDeps } from "@/lib/voice/deps";
 import { speak, stopSpeaking } from "@/lib/voice/tts";
 import { listenProblemText, useListening } from "@/lib/voice/useListening";
@@ -24,7 +23,6 @@ export default function AssistantScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const prefs = usePrefs();
-  const cloudReady = useCloudReady();
   const { listen } = useLocalSearchParams<{ listen?: string }>();
   const [messages, setMessages] = useState<Message[]>([]);
   const [chips, setChips] = useState<string[]>(STARTERS);
@@ -48,8 +46,7 @@ export default function AssistantScreen() {
       setMessages((m) => [...m, { id: nextId.current++, from: "me", text: said }]);
       setBusy(true);
       await loadReminders();
-      const useCloud = prefs.understanding === "cloud" && cloudReady;
-      const reply = await respond(said, ctx.current, { ...assistantDeps, interpret: useCloud ? cloudInterpret : undefined }).catch(() => ({
+      const reply = await respond(said, ctx.current, assistantDeps).catch(() => ({
         text: "Something went wrong and nothing was changed. Please try again.",
         ctx: ctx.current,
         chips: undefined,
@@ -68,7 +65,7 @@ export default function AssistantScreen() {
         });
       }
     },
-    [busy, prefs.understanding, prefs.voiceReplies, cloudReady],
+    [busy, prefs.voiceReplies],
   );
 
   const voice = useListening((text) => send(text, true));

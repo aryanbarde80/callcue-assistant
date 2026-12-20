@@ -48,8 +48,9 @@ export interface NotificationKind {
   /** Shown instead of the text when previews are hidden, as on a locked phone. Use for anything private. */
   hiddenPreview?: string;
   /** While the app is open: "banner" as usual, "silent" when the screen already shows the same thing. */
-  whileOpen?: "banner" | "silent";
-  sound?: boolean;
+  whileOpen?: "banner" | "silent" | "noSound";
+  /** `false` for none, or the file name of a sound bundled through the expo-notifications plugin. */
+  sound?: boolean | string;
 }
 
 /** An exact moment, or a time of day every day (skipping days before `from`, such as today once it is done). */
@@ -154,6 +155,10 @@ function nextOccurrence(hour: number, minute: number, after: Date): Date {
 // A daily reminder that skips today is seven one-off dates, re-planned whenever the schedule syncs.
 const SKIP_DAYS = 7;
 
+function soundOf(k: NotificationKind): boolean | string {
+  return k.sound === false ? false : typeof k.sound === "string" ? k.sound : "default";
+}
+
 type Request = { identifier: string; hash: string; trigger: Notifications.NotificationTriggerInput; next: number | { hour: number; minute: number } };
 
 /**
@@ -182,7 +187,7 @@ export function defineNotifications<K extends string>(kinds: Record<K, Notificat
       categoryIdentifier: k.actions?.length || k.hiddenPreview ? p.kind : undefined,
       threadIdentifier: k.thread ?? p.kind,
       interruptionLevel: k.interruption ?? "active",
-      sound: k.sound === false ? false : "default",
+      sound: soundOf(k),
     };
   }
 
@@ -290,7 +295,7 @@ export function defineNotifications<K extends string>(kinds: Record<K, Notificat
           categoryIdentifier: c.categoryIdentifier ?? undefined,
           threadIdentifier: c.threadIdentifier ?? undefined,
           interruptionLevel: "interruptionLevel" in c ? c.interruptionLevel : undefined,
-          sound: k?.sound === false ? false : "default",
+          sound: k ? soundOf(k) : "default",
         },
         // The kind's own channel, so a snooze keeps the importance and the mute the person set for it.
         trigger: {
@@ -316,8 +321,9 @@ export function defineNotifications<K extends string>(kinds: Record<K, Notificat
   if (native) {
     Notifications.setNotificationHandler({
       handleNotification: async (n) => {
-        const silent = kinds[kindOf(n.request.content) as K]?.whileOpen === "silent";
-        return { shouldShowBanner: !silent, shouldShowList: !silent, shouldPlaySound: !silent, shouldSetBadge: false };
+        const whileOpen = kinds[kindOf(n.request.content) as K]?.whileOpen;
+        const silent = whileOpen === "silent";
+        return { shouldShowBanner: !silent, shouldShowList: !silent, shouldPlaySound: !silent && whileOpen !== "noSound", shouldSetBadge: false };
       },
     });
     for (const [kind, k] of Object.entries(kinds) as [K, NotificationKind][]) {
@@ -335,6 +341,7 @@ export function defineNotifications<K extends string>(kinds: Record<K, Notificat
       if (Platform.OS === "android") {
         Notifications.setNotificationChannelAsync(kind, {
           name: k.label,
+          sound: k.sound === false ? null : typeof k.sound === "string" ? k.sound : "default",
           importance:
             k.interruption === "timeSensitive"
               ? Notifications.AndroidImportance.MAX
@@ -379,6 +386,20 @@ export function defineNotifications<K extends string>(kinds: Record<K, Notificat
       }, [kind]);
     },
     done,
+    /** Delivers one alert of `kind` after `seconds`, so the person can hear what it sounds like. */
+    async sendTest(kind: K, title: string, body: string, seconds = 8) {
+      if (!native) return;
+      const k = kinds[kind];
+      await Notifications.scheduleNotificationAsync({
+        identifier: `lov-test:${kind}`,
+        content: { title, body, data: { lov: { kind, id: "test", scope: "test" } }, threadIdentifier: kind, interruptionLevel: k.interruption ?? "active", sound: soundOf(k) },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+          seconds,
+          channelId: Platform.OS === "android" ? kind : undefined,
+        },
+      });
+    },
     /** Pending notifications under `scope`, soonest first, for a "next reminder" line. */
     async upcoming(scope = "app"): Promise<{ id: string; title: string; at: Date; snoozed: boolean }[]> {
       if (!native) return [];

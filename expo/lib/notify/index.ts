@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 
 import { defineNotifications } from "../os/notifications";
+import { canSpeak } from "../voice/tts";
 
 const actions = [
   { id: "call", title: "Call Now", opensApp: true },
@@ -9,9 +10,24 @@ const actions = [
   { id: "done", title: "Mark as Done" },
 ];
 
-/** Declared once for the whole app. The quiet kind is the same alert without a sound. */
+/** The sounds bundled with the app (see the expo-notifications plugin in app.json). */
+const RING = "callmate_ring.wav";
+const VOICE = "callmate_voice.wav";
+
+/**
+ * Declared once for the whole app: the same alert with a ringing tone, a spoken line, or no sound. While the app is
+ * open a voice alert shows quietly and CallMate says the person's name itself (see CallBridge).
+ */
 export const callNotifications = defineNotifications({
-  call: { label: "Call reminders", interruption: "timeSensitive", hiddenPreview: "Call reminder", actions },
+  callRing: { label: "Call reminders (ringtone)", interruption: "timeSensitive", hiddenPreview: "Call reminder", actions, sound: RING },
+  callVoice: {
+    label: "Call reminders (voice)",
+    interruption: "timeSensitive",
+    hiddenPreview: "Call reminder",
+    actions,
+    sound: VOICE,
+    whileOpen: canSpeak ? "noSound" : "banner",
+  },
   callQuiet: { label: "Silent call reminders", interruption: "active", hiddenPreview: "Call reminder", actions, sound: false },
 });
 

@@ -29,6 +29,8 @@ export function loadReminders(): Promise<void> {
     try {
       const raw = await AsyncStorage.getItem(KEY);
       reminders = raw ? (JSON.parse(raw) as Reminder[]) : sampleReminders(Date.now());
+      // Reminders saved before the voice and ringtone choice existed rang with a tone.
+      reminders = reminders.map((r) => (r.sound === "voice" || r.sound === "silent" ? r : { ...r, sound: "ringtone" }));
       if (!raw) await AsyncStorage.setItem(KEY, JSON.stringify(reminders));
     } catch {
       reminders = [];
@@ -89,7 +91,7 @@ export async function addReminder(input: ReminderInput): Promise<Reminder> {
     notes: input.notes?.trim() ?? "",
     recurrence: input.recurrence ?? { kind: "none" },
     status: "upcoming",
-    sound: input.sound ?? "default",
+    sound: input.sound ?? "ringtone",
     repeatUntilAck: input.repeatUntilAck ?? false,
     createdAt: Date.now(),
   };

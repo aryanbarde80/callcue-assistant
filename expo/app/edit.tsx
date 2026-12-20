@@ -12,7 +12,7 @@ import { confirmAlert } from "@/lib/notify";
 import { usePrefs } from "@/lib/prefs";
 import { dueAt, HOUR, isActive, sameName, WEEKDAY_NAMES } from "@/lib/reminders/logic";
 import { addReminder, getReminder, updateReminder, useReminders } from "@/lib/reminders/store";
-import type { Priority, Recurrence } from "@/lib/reminders/types";
+import type { AlertSound, Priority, Recurrence } from "@/lib/reminders/types";
 import { cn } from "@/lib/utils";
 
 type Repeat = Recurrence["kind"];
@@ -24,6 +24,12 @@ const REPEATS: { label: string; value: Repeat }[] = [
   { label: "Weekly", value: "weekly" },
   { label: "Monthly", value: "monthly" },
 ];
+
+const ALERT_NOTE: Record<AlertSound, string> = {
+  voice: "A voice tells you it's time for your call. With CallMate open, it says the name too.",
+  ringtone: "The alert rings like an incoming call.",
+  silent: "The alert shows on screen without a sound.",
+};
 
 function Label({ children }: { children: string }) {
   return <Text className="text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">{children}</Text>;
@@ -50,7 +56,7 @@ export default function EditScreen() {
   const [when, setWhen] = useState(() => (existing ? new Date(dueAt(existing)) : nextHour()));
   const [priority, setPriority] = useState<Priority>(existing?.priority ?? "medium");
   const [repeat, setRepeat] = useState<Repeat>(existing?.recurrence.kind ?? "none");
-  const [sound, setSound] = useState(existing ? existing.sound !== "silent" : true);
+  const [sound, setSound] = useState<AlertSound>(existing?.sound ?? prefs.alertSound);
   const [keep, setKeep] = useState(existing?.repeatUntilAck ?? prefs.repeatByDefault);
   const [error, setError] = useState<{ field: "name" | "when"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -77,7 +83,7 @@ export default function EditScreen() {
       at: at.getTime(),
       priority,
       recurrence,
-      sound: sound ? ("default" as const) : ("silent" as const),
+      sound,
       repeatUntilAck: keep,
     };
     setSaving(true);
@@ -210,8 +216,21 @@ export default function EditScreen() {
           {repeat === "weekly" ? <Text className="text-[15px] text-muted-foreground">Every {WEEKDAY_NAMES[when.getDay()]}</Text> : undefined}
         </View>
 
+        <View className="gap-stack">
+          <Label>Alert</Label>
+          <SegmentedControl<AlertSound>
+            options={[
+              { label: "Voice", value: "voice" },
+              { label: "Ringtone", value: "ringtone" },
+              { label: "Silent", value: "silent" },
+            ]}
+            value={sound}
+            onChange={setSound}
+          />
+          <Text className="text-[13px] leading-[18px] text-muted-foreground">{ALERT_NOTE[sound]}</Text>
+        </View>
+
         <View className="gap-item rounded-card bg-card p-inset">
-          <Toggle label="Play a sound" detail="Off sends a silent alert" value={sound} onChange={setSound} />
           <Toggle label="Keep reminding me" detail="Three more nudges, two minutes apart" value={keep} onChange={setKeep} />
         </View>
 

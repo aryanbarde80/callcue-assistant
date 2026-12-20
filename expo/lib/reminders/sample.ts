@@ -26,7 +26,7 @@ export function sampleReminders(now: number): Reminder[] {
     notes,
     recurrence: { kind: "none" } as Recurrence,
     status: "upcoming",
-    sound: "default",
+    sound: "voice",
     repeatUntilAck: false,
     createdAt: now - 3 * DAY,
     sample: true,

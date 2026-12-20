@@ -9,7 +9,9 @@ import { useToast } from "@/components/ui/Toast";
 import { askForContacts, contactsAllowed, contactsAvailable, forgetContacts } from "@/lib/contacts";
 import { readable } from "@/lib/layout";
 import { useNotificationPermission } from "@/lib/os/notifications";
-import { type Appearance, setPrefs, type Understanding, usePrefs } from "@/lib/prefs";
+import { callNotifications } from "@/lib/notify";
+import { type Appearance, setPrefs, usePrefs } from "@/lib/prefs";
+import type { AlertSound } from "@/lib/reminders/types";
 import { clearSamples, useReminders } from "@/lib/reminders/store";
 import { Speech } from "@/lib/speech";
 import { canSpeak } from "@/lib/voice/tts";
@@ -66,23 +68,7 @@ export default function SettingsScreen() {
         </Text>
 
         <Section title="Voice">
-          <Text className="text-[17px] text-foreground">Understand what I say</Text>
-          <SegmentedControl<Understanding>
-            options={[
-              { label: "On this phone", value: "device" },
-              { label: "Cloud AI", value: "cloud" },
-            ]}
-            value={prefs.understanding}
-            onChange={(understanding) => {
-              if (understanding === "cloud") router.push("/cloud-ai");
-              else setPrefs({ understanding });
-            }}
-          />
-          <Note>
-            {prefs.understanding === "cloud"
-              ? "Cloud AI understands looser wording. It needs you to be signed in and online; without a connection CallMate uses the phone instead."
-              : "Works without an account or a connection, and nothing you say leaves the phone."}
-          </Note>
+          <Note>CallMate understands what you say on this phone. It needs no account, and your reminders and alerts keep working without a connection.</Note>
           <Toggle
             label="Speak replies"
             detail={canSpeak ? "CallMate answers out loud" : "Not available on this device"}
@@ -107,6 +93,40 @@ export default function SettingsScreen() {
           {!notifications.allowed && Platform.OS !== "web" ? (
             <Button variant="tinted" onPress={() => (notifications.state === "denied" ? notifications.openSettings() : notifications.ask())}>
               {notifications.state === "denied" ? "Open phone settings" : "Turn on alerts"}
+            </Button>
+          ) : undefined}
+          <Text className="text-[17px] text-foreground">Alert me with</Text>
+          <SegmentedControl<AlertSound>
+            options={[
+              { label: "Voice", value: "voice" },
+              { label: "Ringtone", value: "ringtone" },
+              { label: "Silent", value: "silent" },
+            ]}
+            value={prefs.alertSound}
+            onChange={(alertSound) => setPrefs({ alertSound })}
+          />
+          <Note>
+            {prefs.alertSound === "voice"
+              ? "A voice tells you it's time for your call. With CallMate open, it says the name too. Used for new reminders; each one can be changed."
+              : prefs.alertSound === "ringtone"
+                ? "The alert rings like an incoming call. Used for new reminders; each one can be changed."
+                : "The alert shows without a sound. Used for new reminders; each one can be changed."}
+          </Note>
+          {notifications.allowed && Platform.OS !== "web" ? (
+            <Button
+              variant="tinted"
+              onPress={() =>
+                callNotifications
+                  .sendTest(
+                    prefs.alertSound === "voice" ? "callVoice" : prefs.alertSound === "ringtone" ? "callRing" : "callQuiet",
+                    "Time to call Rahul!",
+                    "This is a test alert from CallMate.",
+                  )
+                  .then(() => toast.show({ message: "Test alert in 8 seconds. Leave CallMate to hear it." }))
+                  .catch(() => toast.show({ message: "Couldn't send the test alert. Try again." }))
+              }
+            >
+              Send a test alert
             </Button>
           ) : undefined}
           <Toggle

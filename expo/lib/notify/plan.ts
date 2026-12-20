@@ -1,7 +1,7 @@
 import { dueAt, isActive, MINUTE, nextOccurrence } from "../reminders/logic";
 import type { Reminder } from "../reminders/types";
 
-export type CallKind = "call" | "callQuiet";
+export type CallKind = "callRing" | "callVoice" | "callQuiet";
 
 export interface PlannedCall {
   id: string;
@@ -27,7 +27,7 @@ export function planCalls(reminders: Reminder[], now: number): PlannedCall[] {
   const out: PlannedCall[] = [];
   for (const r of reminders) {
     if (!isActive(r) || r.sample) continue;
-    const kind: CallKind = r.sound === "silent" ? "callQuiet" : "call";
+    const kind: CallKind = r.sound === "silent" ? "callQuiet" : r.sound === "voice" ? "callVoice" : "callRing";
     const title = `Time to call ${r.name}!`;
     const body = r.notes || undefined;
     const data = { reminderId: r.id };

@@ -2,14 +2,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { colorScheme } from "nativewind";
 import { useEffect, useSyncExternalStore } from "react";
 
+import type { AlertSound } from "./reminders/types";
+
 export type Appearance = "system" | "light" | "dark";
-export type Understanding = "device" | "cloud";
 
 export interface Prefs {
   /** Whether the assistant says its replies aloud. */
   voiceReplies: boolean;
-  /** Where spoken commands are understood. */
-  understanding: Understanding;
+  /** How new reminders alert: a spoken line, a ringtone, or silently. */
+  alertSound: AlertSound;
   appearance: Appearance;
   /** The person agreed to let CallMate look names up in their contacts. */
   contactsOn: boolean;
@@ -18,7 +19,7 @@ export interface Prefs {
 }
 
 const KEY = "callmate.prefs.v1";
-const DEFAULTS: Prefs = { voiceReplies: true, understanding: "device", appearance: "system", contactsOn: false, repeatByDefault: false };
+const DEFAULTS: Prefs = { voiceReplies: true, alertSound: "voice", appearance: "system", contactsOn: false, repeatByDefault: false };
 
 let prefs: Prefs = DEFAULTS;
 let loading: Promise<void> | null = null;
