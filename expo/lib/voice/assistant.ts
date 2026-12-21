@@ -218,7 +218,7 @@ async function advance(draft: Draft, ctx: Ctx, deps: Deps): Promise<Reply> {
   }
   const when = recurrence ? `${recurrenceWords(recurrence, at)}, starting ${spokenWhen(at, now).split(" at ")[0]}` : spokenWhen(at, now);
   const alerting = await deps.confirmAlert(saved.id).catch(() => false);
-  const alert = alerting ? "" : " It's saved, but notifications are off, so you won't get the alert until you turn them on.";
+  const alert = alerting ? "" : " It's saved. To get the alert, allow notifications for CallMate.";
   return { text: `Sure! I'll remind you to ${describe(saved)} ${when}.${alert}`, ctx: { lastId: saved.id } };
 }
 

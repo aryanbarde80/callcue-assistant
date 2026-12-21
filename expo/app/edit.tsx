@@ -98,7 +98,8 @@ export default function EditScreen() {
         : await addReminder(fields);
       const alerting = saved && saved.status !== "completed" ? await confirmAlert(saved.id) : true;
       toast.show({ message: alerting ? "Reminder saved" : "Saved, but alerts are off on this phone" });
-      router.back();
+      if (router.canGoBack()) router.back();
+      else router.replace("/reminders");
     } catch {
       setError({ field: "when", text: "Couldn't save this on your phone. Please try again." });
     } finally {

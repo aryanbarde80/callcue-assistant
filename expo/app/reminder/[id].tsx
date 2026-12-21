@@ -49,7 +49,7 @@ function Details({ r, now }: { r: Reminder; now: number }) {
     snoozeReminder(r.id, minutes)
       .then(() => {
         toast.show({ message: `I'll remind you again in ${minutes} minutes` });
-        router.back();
+        (router.canGoBack() ? router.back() : router.replace("/reminders"));
       })
       .catch(failed);
   const done = () =>
@@ -59,13 +59,13 @@ function Details({ r, now }: { r: Reminder; now: number }) {
           message: `Call with ${r.name} marked done`,
           action: r.recurrence.kind === "none" ? { label: "Undo", onPress: () => reopenReminder(r.id) } : undefined,
         });
-        router.back();
+        (router.canGoBack() ? router.back() : router.replace("/reminders"));
       })
       .catch(failed);
   const remove = () =>
     removeReminder(r.id)
       .then((removed) => {
-        router.back();
+        (router.canGoBack() ? router.back() : router.replace("/reminders"));
         toast.show({ message: "Reminder deleted", action: removed ? { label: "Undo", onPress: () => restoreReminder(removed) } : undefined });
       })
       .catch(failed);
@@ -156,7 +156,7 @@ export default function ReminderScreen() {
     return (
       <View className="flex-1 items-center justify-center gap-item bg-background p-margin">
         <Text className="text-center text-[17px] text-muted-foreground">{loaded ? "This reminder is no longer here." : ""}</Text>
-        {loaded ? <Button onPress={() => router.back()}>Go back</Button> : undefined}
+        {loaded ? <Button onPress={() => (router.canGoBack() ? router.back() : router.replace("/reminders"))}>Go back</Button> : undefined}
       </View>
     );
   }

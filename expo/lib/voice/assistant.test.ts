@@ -187,7 +187,7 @@ describe("edge cases", () => {
   test("notifications off is said out loud", async () => {
     canNotify = false;
     const r = await say("Remind me to call Rahul tomorrow at 10 AM");
-    expect(r.text).toContain("notifications are off");
+    expect(r.text).toContain("allow notifications for CallMate");
   });
 
   test("several reminders in one sentence", async () => {
