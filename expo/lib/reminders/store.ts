@@ -169,3 +169,9 @@ export async function clearSamples(): Promise<void> {
 export function hasSamples(): boolean {
   return state.reminders.some((r) => r.sample);
 }
+
+/** Replaces any examples with a fresh example week. The person's own reminders are left alone. */
+export async function addSamples(now = Date.now()): Promise<void> {
+  await loadReminders();
+  await commit([...state.reminders.filter((r) => !r.sample), ...sampleReminders(now)]);
+}

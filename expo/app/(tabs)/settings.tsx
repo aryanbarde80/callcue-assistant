@@ -12,7 +12,7 @@ import { useNotificationPermission } from "@/lib/os/notifications";
 import { callNotifications } from "@/lib/notify";
 import { type Appearance, setPrefs, usePrefs } from "@/lib/prefs";
 import type { AlertSound } from "@/lib/reminders/types";
-import { clearSamples, useReminders } from "@/lib/reminders/store";
+import { addSamples, clearSamples, useReminders } from "@/lib/reminders/store";
 import { Speech } from "@/lib/speech";
 import { canSpeak } from "@/lib/voice/tts";
 
@@ -170,9 +170,23 @@ export default function SettingsScreen() {
           />
         </Section>
 
-        {examples ? (
-          <Section title="Example calls">
-            <Note>The calls CallMate opened with are examples. They never send an alert.</Note>
+        <Section title="Example calls">
+          <Note>
+            {examples
+              ? "Some of the calls shown are examples. They never send an alert."
+              : "Fill CallMate with a made-up week of calls to try it out. Examples never send an alert, and your own reminders stay as they are."}
+          </Note>
+          <Button
+            variant="tinted"
+            onPress={() =>
+              addSamples()
+                .then(() => toast.show({ message: "Example calls added" }))
+                .catch(() => toast.show({ message: "Couldn't add the examples. Try again." }))
+            }
+          >
+            {examples ? "Refresh example calls" : "Add example calls"}
+          </Button>
+          {examples ? (
             <Button
               variant="tinted"
               onPress={() =>
@@ -183,8 +197,8 @@ export default function SettingsScreen() {
             >
               Clear example calls
             </Button>
-          </Section>
-        ) : undefined}
+          ) : undefined}
+        </Section>
 
         <View className="items-center gap-inline pt-inset">
           <Text className="text-[22px] font-bold tracking-tighter text-foreground">CallMate</Text>
